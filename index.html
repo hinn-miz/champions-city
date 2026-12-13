@@ -248,15 +248,7 @@
               <strong class="text-bronze-300">신세계 상품권</strong> 또는 <strong class="text-bronze-300">정성나눔 4종 세트(택1)</strong> 증정!
             </div>
 
-            <form
-              id="quickVipForm"
-              name="champions-quick-vip"
-              method="POST"
-              data-netlify="true"
-              netlify-honeypot="bot-field"
-              class="mt-4 space-y-3.5"
-            >
-              <input type="hidden" name="form-name" value="champions-quick-vip" />
+            <form id="quickVipForm" name="champions-quick-vip" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="mt-4 space-y-3.5">
               <p class="hidden"><label>입력 금지: <input name="bot-field" /></label></p>
               <input type="hidden" name="channel" value="히어로 빠른예약" />
 
@@ -771,15 +763,7 @@
       </div>
 
       <div class="mt-10 bg-obsidian-900 border border-bronze-400/40 rounded-3xl p-6 sm:p-10 shadow-2xl reveal">
-        <form
-          id="mainReservationForm"
-          name="champions-reservation"
-          method="POST"
-          data-netlify="true"
-          netlify-honeypot="bot-field"
-          class="space-y-5"
-        >
-          <input type="hidden" name="form-name" value="champions-reservation" />
+        <form id="mainReservationForm" name="champions-reservation" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="space-y-5">
           <p class="hidden"><label>입력 금지: <input name="bot-field" /></label></p>
           <input type="hidden" name="channel" value="하단 상세 방문예약" />
 
@@ -1041,8 +1025,7 @@
   </div>
 
   <!-- Powerlink Click-Fraud Alert Hidden Netlify Form -->
-  <form name="click-fraud-alert" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
-    <input type="hidden" name="form-name" value="click-fraud-alert" />
+  <form name="click-fraud-alert" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="hidden">
     <input type="text" name="bot-field" />
     <input type="text" name="siteName" />
     <input type="text" name="ip" />
@@ -1312,11 +1295,16 @@
         submitBtn.textContent = '예약 접수 중...';
       }
 
+      const encoded = new URLSearchParams();
+      encoded.set('form-name', formEl.getAttribute('name') || '');
+      for (const [k, v] of fd.entries()) {
+        if (k !== 'form-name') encoded.append(k, String(v));
+      }
       try {
         await fetch('/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams(fd).toString()
+          body: encoded.toString()
         });
       } catch {
         // Preview environment fallback
@@ -1601,5 +1589,6 @@
         });
     })();
   </script>
+  <!-- netlify-forms-ready: 2026-12-13-v2 -->
 </body>
 </html>
