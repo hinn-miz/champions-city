@@ -248,7 +248,7 @@
               <strong class="text-bronze-300">신세계 상품권</strong> 또는 <strong class="text-bronze-300">정성나눔 4종 세트(택1)</strong> 증정!
             </div>
 
-            <form id="quickVipForm" name="champions-quick-vip" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="mt-4 space-y-3.5">
+            <form id="quickVipForm" name="champions-quick-vip" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="mt-4 space-y-3.5">
               <p class="hidden"><label>입력 금지: <input name="bot-field" /></label></p>
               <input type="hidden" name="channel" value="히어로 빠른예약" />
 
@@ -763,7 +763,7 @@
       </div>
 
       <div class="mt-10 bg-obsidian-900 border border-bronze-400/40 rounded-3xl p-6 sm:p-10 shadow-2xl reveal">
-        <form id="mainReservationForm" name="champions-reservation" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="space-y-5">
+        <form id="mainReservationForm" name="champions-reservation" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="space-y-5">
           <p class="hidden"><label>입력 금지: <input name="bot-field" /></label></p>
           <input type="hidden" name="channel" value="하단 상세 방문예약" />
 
@@ -1025,7 +1025,7 @@
   </div>
 
   <!-- Powerlink Click-Fraud Alert Hidden Netlify Form -->
-  <form name="click-fraud-alert" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="hidden">
+  <form name="click-fraud-alert" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" class="hidden">
     <input type="text" name="bot-field" />
     <input type="text" name="siteName" />
     <input type="text" name="ip" />
@@ -1298,16 +1298,45 @@
       const encoded = new URLSearchParams();
       encoded.set('form-name', formEl.getAttribute('name') || '');
       for (const [k, v] of fd.entries()) {
-        if (k !== 'form-name') encoded.append(k, String(v));
+        if (k === 'form-name') continue;
+        if (k === 'bot-field' && !String(v).trim()) continue;
+        encoded.append(k, String(v));
       }
-      try {
-        await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: encoded.toString()
-        });
-      } catch {
-        // Preview environment fallback
+      const isLiveHost = window.location.protocol === 'https:'
+        && !window.location.hostname.includes('googleusercontent')
+        && !window.location.hostname.includes('localhost');
+      if (isLiveHost) {
+        try {
+          let res = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: encoded.toString()
+          });
+          if (!res.ok) {
+            res = await fetch('/__forms.html', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: encoded.toString()
+            });
+          }
+          if (!res.ok) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalHtml;
+              if (window.lucide) lucide.createIcons();
+            }
+            showToast(`전송 오류(${res.status})가 발생했습니다. 1666-6093으로 문의해 주세요.`);
+            return;
+          }
+        } catch {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalHtml;
+            if (window.lucide) lucide.createIcons();
+          }
+          showToast('네트워크 오류가 발생했습니다. 1666-6093으로 문의해 주세요.');
+          return;
+        }
       }
 
       try { localStorage.setItem('champions_cg_converted_v1', '1'); } catch {}
@@ -1589,6 +1618,6 @@
         });
     })();
   </script>
-  <!-- netlify-forms-ready: 2026-12-13-v2 -->
+  <!-- netlify-forms-ready: 2026-12-13-champions-v3 -->
 </body>
 </html>
